@@ -3,11 +3,13 @@
 	import {
 		IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonRefresher, IonRefresherContent,
 		IonSpinner, IonList, IonItem, IonThumbnail, IonLabel, IonBadge, IonButton,
-		onIonViewWillEnter,
+		IonModal, IonFab, IonFabButton, IonIcon, onIonViewWillEnter,
 	} from '@ionic/vue'
 	import type { RefresherCustomEvent } from '@ionic/vue'
 	import { listarProdutos, urlImagem } from '../services/produtos'
 	import type { Produto } from '../services/produtos'
+	import ProdutoForm from '../components/ProdutoForm.vue'
+	import { add } from 'ionicons/icons'
 
 	const produtos = ref<Produto[]>([])
 	const carregando = ref(true)
@@ -25,6 +27,13 @@
 		} finally {
 			carregando.value = false
 		}
+	}
+
+	const formAberto = ref(false)
+
+	function aoSalvar() {
+		formAberto.value = false
+		carregar()
 	}
 
 	async function atualizar(evento: RefresherCustomEvent) {
@@ -76,6 +85,16 @@
 					</ion-badge>
 				</ion-item>
 			</ion-list>
+
+			<ion-fab slot="fixed" vertical="bottom" horizontal="end">
+				<ion-fab-button aria-label="Novo produto" @click="formAberto = true">
+					<ion-icon :icon="add" />
+				</ion-fab-button>
+			</ion-fab>
+
+			<ion-modal :is-open="formAberto" :backdrop-dismiss="false" @didDismiss="formAberto = false">
+				<ProdutoForm @fechar="formAberto = false" @salvo="aoSalvar" />
+			</ion-modal>
 		</ion-content>
 	</ion-page>
 </template>
