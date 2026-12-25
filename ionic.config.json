@@ -1,0 +1,7 @@
+{
+  "name": "cakeman",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "vue-vite"
+}
