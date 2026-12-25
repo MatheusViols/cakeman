@@ -65,3 +65,14 @@ export async function atualizarPromocao(promocao: Promocao, dados: DadosPromocao
 		if (remocao.error) console.warn('Foto antiga não removida:', remocao.error)
 	}
 }
+
+export async function desativarPromocao(id: string) {
+	// Não apaga o registro nem a foto
+	const { error } = await supabase
+		.from('promocoes')
+		.update({ ativa: false })
+		.eq('id', id)
+		.select()
+		.single()
+	if (error) throw error
+}

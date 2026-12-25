@@ -4,9 +4,10 @@
 		IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonRefresher, IonRefresherContent,
 		IonSpinner, IonList, IonItem, IonThumbnail, IonLabel, IonBadge, IonButton,
 		IonModal, IonFab, IonFabButton, IonIcon, onIonViewWillEnter,
+		IonItemSliding, IonItemOptions, IonItemOption, alertController, toastController,
 	} from '@ionic/vue'
 	import type { RefresherCustomEvent } from '@ionic/vue'
-	import { listarPromocoes } from '../services/promocoes'
+	import { listarPromocoes, desativarPromocao } from '../services/promocoes'
 	import type { Promocao } from '../services/promocoes'
 	import { urlImagem } from '../services/produtos'
 	import PromocaoForm from '../components/PromocaoForm.vue'
@@ -58,6 +59,37 @@
 		carregar()
 	}
 
+	async function desativar(promocao: Promocao) {
+		try {
+			await desativarPromocao(promocao.id)
+			await carregar()
+		} catch (falha) {
+			console.error('Erro ao desativar promoção:', falha)
+			const aviso = await toastController.create({
+				message: `Não foi possível desativar "${promocao.nome}".`,
+				duration: 3000,
+				color: 'danger',
+			})
+			await aviso.present()
+		}
+	}
+
+	async function confirmarDesativacao(promocao: Promocao, evento: Event) {
+		// Fecha o item deslizado antes de perguntar
+		const deslizante = (evento.target as HTMLElement).closest('ion-item-sliding')
+		await deslizante?.close()
+
+		const alerta = await alertController.create({
+			header: 'Desativar promoção?',
+			message: `"${promocao.nome}" deixará de aparecer no cardápio.`,
+			buttons: [
+				{ text: 'Cancelar', role: 'cancel' },
+				{ text: 'Desativar', role: 'destructive', handler: () => { desativar(promocao) } },
+			],
+		})
+		await alerta.present()
+	}
+
 	async function atualizar(evento: RefresherCustomEvent) {
 		await carregar()
 		evento.target.complete()
@@ -93,19 +125,28 @@
 			</p>
 
 			<ion-list v-if="promocoes.length">
-				<ion-item v-for="promocao in promocoes" :key="promocao.id" button @click="abrirForm(promocao)">
-					<ion-thumbnail slot="start">
-						<img v-if="promocao.imagem" :src="urlImagem(promocao.imagem)" :alt="promocao.nome" />
-					</ion-thumbnail>
-					<ion-label>
-						<h2>{{ promocao.nome }}</h2>
-						<p>{{ moeda.format(promocao.preco_promocional) }}</p>
-						<p>{{ formatarData(promocao.data_inicio) }} a {{ formatarData(promocao.data_fim) }}</p>
-					</ion-label>
-					<ion-badge slot="end" :color="situacao(promocao).cor">
-						{{ situacao(promocao).texto }}
-					</ion-badge>
-				</ion-item>
+				<ion-item-sliding v-for="promocao in promocoes" :key="promocao.id">
+					<ion-item button @click="abrirForm(promocao)">
+						<ion-thumbnail slot="start">
+							<img v-if="promocao.imagem" :src="urlImagem(promocao.imagem)" :alt="promocao.nome" />
+						</ion-thumbnail>
+						<ion-label>
+							<h2>{{ promocao.nome }}</h2>
+							<p>{{ moeda.format(promocao.preco_promocional) }}</p>
+							<p>{{ formatarData(promocao.data_inicio) }} a {{ formatarData(promocao.data_fim) }}</p>
+						</ion-label>
+						<ion-badge slot="end" :color="situacao(promocao).cor">
+							{{ situacao(promocao).texto }}
+						</ion-badge>
+					</ion-item>
+
+					<!-- Só faz sentido desativar o que está ativo -->
+					<ion-item-options v-if="promocao.ativa" side="end">
+						<ion-item-option color="danger" @click="confirmarDesativacao(promocao, $event)">
+							Desativar
+						</ion-item-option>
+					</ion-item-options>
+				</ion-item-sliding>
 			</ion-list>
 
 			<ion-fab slot="fixed" vertical="bottom" horizontal="end">
