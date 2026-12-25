@@ -28,6 +28,7 @@
     "@ionic/vue": "^9.0.0",
     "@ionic/vue-router": "^9.0.0",
     "@supabase/supabase-js": "^2.121.0",
+    "browser-image-compression": "^2.0.2",
     "ionicons": "^8.1.0",
     "vue": "^3.5.0",
     "vue-router": "^5.0.0"
