@@ -70,3 +70,20 @@ export async function atualizarProduto(produto: Produto, dados: DadosProduto, fo
 		if (remocao.error) console.warn('Foto antiga não removida:', remocao.error)
 	}
 }
+
+export async function excluirProduto(produto: Produto) {
+	// .single() gera erro se o RLS impedir a exclusão
+	const { error } = await supabase
+		.from('produtos')
+		.delete()
+		.eq('id', produto.id)
+		.select()
+		.single()
+	if (error) throw error
+
+	// A foto só é apagada depois que o produto saiu da tabela
+	if (produto.imagem) {
+		const remocao = await supabase.storage.from('images').remove([produto.imagem])
+		if (remocao.error) console.warn('Foto não removida:', remocao.error)
+	}
+}
