@@ -33,3 +33,35 @@ export async function criarPromocao(dados: DadosPromocao, foto: File) {
 		throw error
 	}
 }
+
+export async function atualizarPromocao(promocao: Promocao, dados: DadosPromocao, foto: File | null) {
+	const bucket = supabase.storage.from('images')
+	let novoCaminho: string | null = null
+
+	if (foto) {
+		const extensao = foto.name.split('.').pop()?.toLowerCase()
+		const caminho = `promocoes/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${extensao}`
+		const envio = await bucket.upload(caminho, foto)
+		if (envio.error) throw envio.error
+		novoCaminho = caminho
+	}
+
+	// .single() gera erro se o RLS bloquear e nenhuma linha mudar
+	const { error } = await supabase
+		.from('promocoes')
+		.update(novoCaminho ? { ...dados, imagem: novoCaminho } : dados)
+		.eq('id', promocao.id)
+		.select()
+		.single()
+
+	if (error) {
+		if (novoCaminho) await bucket.remove([novoCaminho])
+		throw error
+	}
+
+	// Apaga a foto antiga só depois de salvar a nova
+	if (novoCaminho && promocao.imagem) {
+		const remocao = await bucket.remove([promocao.imagem])
+		if (remocao.error) console.warn('Foto antiga não removida:', remocao.error)
+	}
+}
