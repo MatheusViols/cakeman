@@ -38,7 +38,10 @@
 	<ion-page>
 		<ion-content class="ion-padding">
 			<form @submit.prevent="entrar">
-				<h1>Painel do cardápio</h1>
+				<div class="ion-text-center">
+					<span class="subtitulo">Painel administrativo</span>
+					<h1>Cardápio</h1>
+				</div>
 
 				<ion-list>
 					<ion-item>

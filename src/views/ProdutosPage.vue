@@ -121,7 +121,7 @@
 							<h2>{{ produto.nome }}</h2>
 							<p>{{ moeda.format(produto.preco) }}</p>
 						</ion-label>
-						<ion-badge slot="end" :color="produto.disponivel ? 'success' : 'medium'">
+						<ion-badge slot="end" :color="produto.disponivel ? 'success' : 'indisponivel'">
 							{{ produto.disponivel ? 'Disponível' : 'Indisponível' }}
 						</ion-badge>
 					</ion-item>
