@@ -3,12 +3,14 @@
 	import {
 		IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonRefresher, IonRefresherContent,
 		IonSpinner, IonList, IonItem, IonThumbnail, IonLabel, IonBadge, IonButton,
-		onIonViewWillEnter,
+		IonModal, IonFab, IonFabButton, IonIcon, onIonViewWillEnter,
 	} from '@ionic/vue'
 	import type { RefresherCustomEvent } from '@ionic/vue'
 	import { listarPromocoes } from '../services/promocoes'
 	import type { Promocao } from '../services/promocoes'
 	import { urlImagem } from '../services/produtos'
+	import PromocaoForm from '../components/PromocaoForm.vue'
+	import { add } from 'ionicons/icons'
 
 	const promocoes = ref<Promocao[]>([])
 	const carregando = ref(true)
@@ -39,6 +41,13 @@
 		} finally {
 			carregando.value = false
 		}
+	}
+
+	const formAberto = ref(false)
+
+	function aoSalvar() {
+		formAberto.value = false
+		carregar()
 	}
 
 	async function atualizar(evento: RefresherCustomEvent) {
@@ -90,6 +99,16 @@
 					</ion-badge>
 				</ion-item>
 			</ion-list>
+
+			<ion-fab slot="fixed" vertical="bottom" horizontal="end">
+				<ion-fab-button aria-label="Nova promoção" @click="formAberto = true">
+					<ion-icon :icon="add" />
+				</ion-fab-button>
+			</ion-fab>
+
+			<ion-modal :is-open="formAberto" :backdrop-dismiss="false" @didDismiss="formAberto = false">
+				<PromocaoForm @fechar="formAberto = false" @salvo="aoSalvar" />
+			</ion-modal>
 		</ion-content>
 	</ion-page>
 </template>

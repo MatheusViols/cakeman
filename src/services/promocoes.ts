@@ -15,3 +15,21 @@ export async function listarPromocoes(): Promise<Promocao[]> {
 	if (error) throw error
 	return data
 }
+
+export type DadosPromocao = Omit<Promocao, 'id' | 'imagem'>
+
+export async function criarPromocao(dados: DadosPromocao, foto: File) {
+	const bucket = supabase.storage.from('images')
+	const extensao = foto.name.split('.').pop()?.toLowerCase()
+	const caminho = `promocoes/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${extensao}`
+
+	const envio = await bucket.upload(caminho, foto)
+	if (envio.error) throw envio.error
+
+	const { error } = await supabase.from('promocoes').insert({ ...dados, imagem: caminho })
+
+	if (error) {
+		await bucket.remove([caminho])
+		throw error
+	}
+}
