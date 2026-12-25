@@ -33,6 +33,7 @@
     "vue-router": "^5.0.0"
   },
   "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
     "@capacitor/cli": "9.2.1",
     "@eslint/js": "^10.0.1",
     "@ionic/eslint-config": "^0.5.0",

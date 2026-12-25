@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">cakeman</string>
+    <string name="title_activity_main">cakeman</string>
+    <string name="package_name">com.matheusviols.cakeman</string>
+    <string name="custom_url_scheme">com.matheusviols.cakeman</string>
+</resources>

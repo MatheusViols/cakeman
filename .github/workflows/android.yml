@@ -42,5 +42,5 @@ jobs:
 
       - uses: actions/upload-artifact@v6
         with:
-          name: cardapio-admin-apk
+          name: cakeman-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
