@@ -1,4 +1,5 @@
 import supabase from './supabase'
+import { enviarImagem } from './imagem'
 
 export interface Produto {
 	id: string
@@ -23,11 +24,7 @@ export type DadosProduto = Pick<Produto, 'nome' | 'descricao' | 'preco' | 'dispo
 
 export async function criarProduto(dados: DadosProduto, foto: File) {
 	const bucket = supabase.storage.from('images')
-	const extensao = foto.name.split('.').pop()?.toLowerCase()
-	const caminho = `produtos/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${extensao}`
-
-	const envio = await bucket.upload(caminho, foto)
-	if (envio.error) throw envio.error
+	const caminho = await enviarImagem(foto, 'produtos')
 
 	const { error } = await supabase.from('produtos').insert({ ...dados, imagem: caminho })
 
@@ -40,16 +37,9 @@ export async function criarProduto(dados: DadosProduto, foto: File) {
 
 export async function atualizarProduto(produto: Produto, dados: DadosProduto, foto: File | null) {
 	const bucket = supabase.storage.from('images')
-	let novoCaminho: string | null = null
 
 	// Só envia se uma foto nova foi escolhida
-	if (foto) {
-		const extensao = foto.name.split('.').pop()?.toLowerCase()
-		const caminho = `produtos/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${extensao}`
-		const envio = await bucket.upload(caminho, foto)
-		if (envio.error) throw envio.error
-		novoCaminho = caminho
-	}
+	const novoCaminho = foto ? await enviarImagem(foto, 'produtos') : null
 
 	// .single() gera erro se o RLS bloquear e nenhuma linha mudar
 	const { error } = await supabase
