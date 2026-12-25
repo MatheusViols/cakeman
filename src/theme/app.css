@@ -1,0 +1,48 @@
+/* Padrões compartilhados entre as telas */
+
+ion-button {
+	--border-radius: 8px;
+}
+
+ion-card {
+	border: 1px solid var(--ion-border-color);
+	border-radius: 12px;
+	box-shadow: 0 4px 12px #00000008;
+}
+
+ion-list ion-thumbnail {
+	--size: 64px;
+	--border-radius: 10px;
+}
+
+ion-thumbnail img {
+	object-fit: cover;
+}
+
+ion-item ion-label h2 {
+	font-weight: 600;
+}
+
+ion-badge {
+	border-radius: 999px;
+	padding: 6px 12px;
+}
+
+/* Cor própria: selo "indisponível" do site */
+.ion-color-indisponivel {
+	--ion-color-base: #f7a09e;
+	--ion-color-base-rgb: 247, 160, 158;
+	--ion-color-contrast: #000000;
+	--ion-color-contrast-rgb: 0, 0, 0;
+	--ion-color-shade: #d98d8b;
+	--ion-color-tint: #f8aaa8;
+}
+
+/* Rótulo pequeno acima dos títulos */
+.subtitulo {
+	font-size: 11px;
+	font-weight: bold;
+	letter-spacing: 2px;
+	text-transform: uppercase;
+	color: var(--ion-color-primary);
+}

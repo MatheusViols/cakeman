@@ -41,10 +41,10 @@
 	))
 
 	const indicadores = computed(() => [
-		{ titulo: 'Produtos cadastrados', valor: produtos.value.length },
-		{ titulo: 'Promoções ativas', valor: ativas.value.length },
-		{ titulo: 'Produtos indisponíveis', valor: produtos.value.filter(p => !p.disponivel).length },
-		{ titulo: 'Encerrando hoje', valor: ativas.value.filter(p => p.data_fim.slice(0, 10) === hoje.value).length },
+		{ icone: 'P', titulo: 'Produtos cadastrados', valor: produtos.value.length },
+		{ icone: '%', titulo: 'Promoções ativas', valor: ativas.value.length },
+		{ icone: '!', titulo: 'Produtos indisponíveis', valor: produtos.value.filter(p => !p.disponivel).length },
+		{ icone: '⏱', titulo: 'Encerrando hoje', valor: ativas.value.filter(p => p.data_fim.slice(0, 10) === hoje.value).length },
 	])
 
 	async function atualizar(evento: RefresherCustomEvent) {
@@ -91,6 +91,7 @@
 					<ion-col v-for="item in indicadores" :key="item.titulo" size="6" size-md="3">
 						<ion-card>
 							<ion-card-header>
+								<div class="icone" aria-hidden="true">{{ item.icone }}</div>
 								<ion-card-title>{{ item.valor }}</ion-card-title>
 								<ion-card-subtitle>{{ item.titulo }}</ion-card-subtitle>
 							</ion-card-header>
@@ -110,5 +111,16 @@ ion-card {
 
 ion-card-title {
 	font-size: 36px;
+}
+
+.icone {
+	width: 36px;
+	height: 36px;
+	display: grid;
+	place-items: center;
+	border-radius: 10px;
+	background: var(--app-destaque);
+	color: var(--ion-color-primary);
+	font-weight: bold;
 }
 </style>
