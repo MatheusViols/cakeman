@@ -4,16 +4,22 @@
 		IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonContent, IonList, IonItem,
 		IonInput, IonTextarea, IonToggle, IonText,
 	} from '@ionic/vue'
-	import { criarProduto } from '../services/produtos'
+	import { criarProduto, atualizarProduto, urlImagem } from '../services/produtos'
+	import type { Produto } from '../services/produtos'
+
+	// Sem produto = criação; com produto = edição
+	const props = defineProps<{ produto?: Produto }>()
 
 	const emit = defineEmits<{ fechar: []; salvo: [] }>()
 
-	const nome = ref('')
-	const descricao = ref('')
-	const preco = ref('')
-	const disponivel = ref(true)
+	const fotoAtual = props.produto?.imagem ? urlImagem(props.produto.imagem) : ''
+
+	const nome = ref(props.produto?.nome ?? '')
+	const descricao = ref(props.produto?.descricao ?? '')
+	const preco = ref(props.produto ? String(props.produto.preco).replace('.', ',') : '')
+	const disponivel = ref(props.produto?.disponivel ?? true)
 	const foto = ref<File | null>(null)
-	const previa = ref('')
+	const previa = ref(fotoAtual)
 	const erro = ref('')
 	const salvando = ref(false)
 
@@ -24,7 +30,7 @@
 	function escolherFoto(evento: Event) {
 		liberarPrevia()
 		foto.value = (evento.target as HTMLInputElement).files?.[0] ?? null
-		previa.value = foto.value ? URL.createObjectURL(foto.value) : ''
+		previa.value = foto.value ? URL.createObjectURL(foto.value) : fotoAtual
 	}
 
 	async function salvar() {
@@ -32,7 +38,7 @@
 		const texto = String(preco.value).trim().replace(',', '.')
 		const valor = Number(texto)
 
-		if (!nome.value.trim() || !texto || !Number.isFinite(valor) || valor < 0 || !foto.value) {
+		if (!nome.value.trim() || !texto || !Number.isFinite(valor) || valor < 0 || (!props.produto && !foto.value)) {
 			erro.value = 'Preencha o nome, um preço válido e escolha uma foto.'
 			return
 		}
@@ -40,16 +46,22 @@
 		erro.value = ''
 		salvando.value = true
 		try {
-			await criarProduto({
+			const dados = {
 				nome: nome.value.trim(),
 				descricao: descricao.value.trim(),
 				preco: valor,
 				disponivel: disponivel.value,
-			}, foto.value)
+			}
+
+			if (props.produto) {
+				await atualizarProduto(props.produto, dados, foto.value)
+			} else {
+				await criarProduto(dados, foto.value!)
+			}
 			emit('salvo')
 		} catch (falha) {
-			console.error('Erro ao criar produto:', falha)
-			erro.value = 'Não foi possível criar o produto. Tente novamente.'
+			console.error('Erro ao salvar produto:', falha)
+			erro.value = 'Não foi possível salvar o produto. Tente novamente.'
 		} finally {
 			salvando.value = false
 		}
@@ -61,7 +73,7 @@
 <template>
 	<ion-header>
 		<ion-toolbar>
-			<ion-title>Novo produto</ion-title>
+			<ion-title>{{ produto ? 'Editar produto' : 'Novo produto' }}</ion-title>
 			<ion-buttons slot="start">
 				<ion-button :disabled="salvando" @click="emit('fechar')">Cancelar</ion-button>
 			</ion-buttons>
@@ -95,7 +107,7 @@
 			</ion-text>
 
 			<ion-button type="submit" expand="block" :disabled="salvando">
-				{{ salvando ? 'Salvando...' : 'Criar produto' }}
+				{{ salvando ? 'Salvando...' : produto ? 'Salvar alterações' : 'Criar produto' }}
 			</ion-button>
 		</form>
 	</ion-content>

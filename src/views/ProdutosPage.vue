@@ -31,6 +31,14 @@
 
 	const formAberto = ref(false)
 
+	const selecionado = ref<Produto>()
+
+	// Sem argumento abre em modo de criação
+	function abrirForm(produto?: Produto) {
+		selecionado.value = produto
+		formAberto.value = true
+	}
+
 	function aoSalvar() {
 		formAberto.value = false
 		carregar()
@@ -72,7 +80,7 @@
 			</p>
 
 			<ion-list v-if="produtos.length">
-				<ion-item v-for="produto in produtos" :key="produto.id">
+				<ion-item v-for="produto in produtos" :key="produto.id" button @click="abrirForm(produto)">
 					<ion-thumbnail slot="start">
 						<img v-if="produto.imagem" :src="urlImagem(produto.imagem)" :alt="produto.nome" />
 					</ion-thumbnail>
@@ -87,13 +95,13 @@
 			</ion-list>
 
 			<ion-fab slot="fixed" vertical="bottom" horizontal="end">
-				<ion-fab-button aria-label="Novo produto" @click="formAberto = true">
+				<ion-fab-button aria-label="Novo produto" @click="abrirForm()">
 					<ion-icon :icon="add" />
 				</ion-fab-button>
 			</ion-fab>
 
 			<ion-modal :is-open="formAberto" :backdrop-dismiss="false" @didDismiss="formAberto = false">
-				<ProdutoForm @fechar="formAberto = false" @salvo="aoSalvar" />
+				<ProdutoForm :produto="selecionado" @fechar="formAberto = false" @salvo="aoSalvar" />
 			</ion-modal>
 		</ion-content>
 	</ion-page>

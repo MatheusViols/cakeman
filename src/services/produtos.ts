@@ -37,3 +37,36 @@ export async function criarProduto(dados: DadosProduto, foto: File) {
 		throw error
 	}
 }
+
+export async function atualizarProduto(produto: Produto, dados: DadosProduto, foto: File | null) {
+	const bucket = supabase.storage.from('images')
+	let novoCaminho: string | null = null
+
+	// Só envia se uma foto nova foi escolhida
+	if (foto) {
+		const extensao = foto.name.split('.').pop()?.toLowerCase()
+		const caminho = `produtos/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${extensao}`
+		const envio = await bucket.upload(caminho, foto)
+		if (envio.error) throw envio.error
+		novoCaminho = caminho
+	}
+
+	// .single() gera erro se o RLS bloquear e nenhuma linha mudar
+	const { error } = await supabase
+		.from('produtos')
+		.update(novoCaminho ? { ...dados, imagem: novoCaminho } : dados)
+		.eq('id', produto.id)
+		.select()
+		.single()
+
+	if (error) {
+		if (novoCaminho) await bucket.remove([novoCaminho])
+		throw error
+	}
+
+	// Apaga a foto antiga só depois de salvar a nova
+	if (novoCaminho && produto.imagem) {
+		const remocao = await bucket.remove([produto.imagem])
+		if (remocao.error) console.warn('Foto antiga não removida:', remocao.error)
+	}
+}
