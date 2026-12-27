@@ -2,7 +2,7 @@
 	import { ref } from 'vue'
 	import {
 		IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonRefresher, IonRefresherContent,
-		IonSpinner, IonList, IonItem, IonThumbnail, IonLabel, IonBadge, IonButton,
+		IonSpinner, IonList, IonItem, IonThumbnail, IonLabel, IonButton,
 		IonModal, IonFab, IonFabButton, IonIcon, onIonViewWillEnter,
 		IonItemSliding, IonItemOptions, IonItemOption, alertController, toastController,
 	} from '@ionic/vue'
@@ -67,7 +67,7 @@
 
 		const alerta = await alertController.create({
 			header: 'Excluir produto?',
-			message: `"${produto.nome}" será apagado definitivamente.`,
+			message: `"${produto.nome}" e suas fotos e preços serão apagados definitivamente.`,
 			buttons: [
 				{ text: 'Cancelar', role: 'cancel' },
 				{ text: 'Excluir', role: 'destructive', handler: () => { excluir(produto) } },
@@ -115,15 +115,14 @@
 				<ion-item-sliding v-for="produto in produtos" :key="produto.id">
 					<ion-item button @click="abrirForm(produto)">
 						<ion-thumbnail slot="start">
-							<img v-if="produto.imagem" :src="urlImagem(produto.imagem)" :alt="produto.nome" />
+							<img v-if="produto.modelos[0]" :src="urlImagem(produto.modelos[0].url)" :alt="produto.nome" />
 						</ion-thumbnail>
 						<ion-label>
 							<h2>{{ produto.nome }}</h2>
-							<p>{{ moeda.format(produto.preco) }}</p>
+							<p v-for="o in produto.produtos_tamanhos" :key="o.id_tamanho">
+								{{ o.tamanhos.nome }}: {{ moeda.format(o.preco) }}
+							</p>
 						</ion-label>
-						<ion-badge slot="end" :color="produto.disponivel ? 'success' : 'indisponivel'">
-							{{ produto.disponivel ? 'Disponível' : 'Indisponível' }}
-						</ion-badge>
 					</ion-item>
 
 					<ion-item-options side="end">

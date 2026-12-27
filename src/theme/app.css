@@ -28,16 +28,6 @@ ion-badge {
 	padding: 6px 12px;
 }
 
-/* Cor própria: selo "indisponível" do site */
-.ion-color-indisponivel {
-	--ion-color-base: #f7a09e;
-	--ion-color-base-rgb: 247, 160, 158;
-	--ion-color-contrast: #000000;
-	--ion-color-contrast-rgb: 0, 0, 0;
-	--ion-color-shade: #d98d8b;
-	--ion-color-tint: #f8aaa8;
-}
-
 /* Rótulo pequeno acima dos títulos */
 .subtitulo {
 	font-size: 11px;

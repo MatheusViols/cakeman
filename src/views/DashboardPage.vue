@@ -43,7 +43,6 @@
 	const indicadores = computed(() => [
 		{ icone: 'P', titulo: 'Produtos cadastrados', valor: produtos.value.length },
 		{ icone: '%', titulo: 'Promoções ativas', valor: ativas.value.length },
-		{ icone: '!', titulo: 'Produtos indisponíveis', valor: produtos.value.filter(p => !p.disponivel).length },
 		{ icone: '⏱', titulo: 'Encerrando hoje', valor: ativas.value.filter(p => p.data_fim.slice(0, 10) === hoje.value).length },
 	])
 
